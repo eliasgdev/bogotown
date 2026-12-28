@@ -2,7 +2,7 @@
 // Lejos del jugador solo avanza un número por bus. Cerca (560 m) entran a la
 // simulación completa: arrimo al andén, puertas, turnos por vagón y choques.
 import {recorridosTM} from './recorridosTM.js'
-import {ATRAS,DELANTE,MEDIO,cajas,corredor,desvio,enlazar,posar,sobreEje} from './marchaTM.js'
+import {ATRAS,DELANTE,MEDIO,cajas,corredor,desvio,enlazar,posar,servicio,sobreEje} from './marchaTM.js'
 import {enMapa} from './cobertura.js'
 import {cierre,esperaPaso} from './calzadaCerrada.js'
 
@@ -12,6 +12,7 @@ const calzada=.188,espera=12.5,entrada=560,salida=680,crucero=8.6,pasoLimite=8
 // `cada` da un bus por carril cada 280 m; con 1,2 queda en unos 340 m.
 const holgura=1.2
 const limitar=(x,a,b)=>min(b,max(a,x))
+const letrero=q=>{const r=servicio(q);return `${r.ruta} ${r.destino}`}
 const dif=(a,b)=>atan2(sin(a-b),cos(a-b))
 
 export function flotaTM(capa,crear,altura,offsetPuente){
@@ -90,7 +91,7 @@ export function flotaTM(capa,crear,altura,offsetPuente){
  }
  function crearModelo(q){
   if(q.modelo)return
-  const rotulo=`${q.r.ruta} ${q.r.destino}`,m=bodega.get(rotulo)?.pop()??crear(6000+q.turno,rotulo)
+  const rotulo=letrero(q),m=bodega.get(rotulo)?.pop()??crear(6000+q.turno,rotulo)
   m.rotulo=rotulo;m.grupo.visible=false;m.conductor?.(q.tomado?0:1);q.salon=1
   q.modelo=m;q.obj=m.grupo;q.tomar=tomar;q.devolver=devolver
  }
@@ -283,8 +284,8 @@ export function flotaTM(capa,crear,altura,offsetPuente){
    else if(d2<(rango+90)**2&&d2<distancia){candidato=q;distancia=d2}
    return
   }
-  // En la terminal cambia el letrero, sin que se note de cerca.
-  if(q.modelo&&!q.tomado&&q!==propio&&d2>90**2&&q.modelo.rotulo!==`${q.r.ruta} ${q.r.destino}`)guardar(q)
+  // En la terminal cambia el letrero, a la vista de quien espera en el andén.
+  if(q.modelo&&!q.tomado&&q.modelo.rotulo!==letrero(q))q.modelo.anunciar?.(q.modelo.rotulo=letrero(q))
   crearModelo(q)
   const {grupo,animar,interior}=q.modelo
   if(!grupo.parent)capa.add(grupo)
@@ -306,7 +307,7 @@ export function flotaTM(capa,crear,altura,offsetPuente){
   const salon=q===propio||q.apertura>.05&&d2<18**2||q.salon===2&&d2<22**2&&q.p>0?2:1
   if(interior&&(salon!==q.salon||q===propio)){
    const s=q.r.paradas[q.indice-(q.p>0?1:0)]
-   const texto=salon<2?undefined:q!==propio||!s?`${q.r.ruta} ${q.r.destino}`:q.p>0?s.nombre:'Próxima: '+s.nombre
+   const texto=salon<2?undefined:q!==propio||!s?letrero(q):q.p>0?s.nombre:'Próxima: '+s.nombre
    if(salon!==q.salon||texto!==q.aviso)interior(salon,texto)
    q.salon=salon;q.aviso=texto
   }

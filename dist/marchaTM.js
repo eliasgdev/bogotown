@@ -21,9 +21,13 @@ export function enlazar(red){
   r.siguiente=s;s.anterior=r
   const [a,b]=r.puntos.at(-1),[c,d]=s.puntos[0]
   r.continuo=hypot(a-c,b-d)<.05
+  // Si el siguiente sale del mismo andén, esa parada solo figura en el que llega.
+  if(r.continuo&&s.paradas[0].id!==r.paradas.at(-1).id)r.relevo=s
  }
  return red
 }
+// Servicio que anuncia el bus: detenido en la terminal ya recoge gente para el siguiente.
+export const servicio=q=>q.r.relevo&&q.indice>=q.r.paradas.length?q.r.relevo:q.r
 export function sobreEje(r,d,out){
  if(d<0&&r.anterior?.continuo)return sobreEje(r.anterior,d+r.anterior.largo,out)
  if(d>r.largo&&r.continuo)return sobreEje(r.siguiente,d-r.largo,out)

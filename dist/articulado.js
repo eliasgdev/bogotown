@@ -429,6 +429,12 @@ export function fabricaBus(T,mats={}) {
     g.setIndex(carasFuelle)
     g.boundingSphere=new T.Sphere(new T.Vector3(0,1.91,0),2.18)
     malla(grupo,g,fuelleMat)
+    // Solo cambia el rutero: el mismo bus sigue con otro servicio.
+    function anunciar(rotulo){
+      destino=rotulo
+      placa.geometry.dispose()
+      placa.geometry=identificacion(numero,destino)
+    }
     let giro=0,anguloAnterior=Infinity,pAnterior=Infinity,cercaAnterior=null
     const partes=[grupo,articulacion].map((nodo,i)=>{
       const config=i?cola:frente, {casco,vistas,detalle,rotulos,lejano}=modelos[i]
@@ -502,7 +508,7 @@ export function fabricaBus(T,mats={}) {
       if(cambioNivel)vestir()
     }
     animar(0,0)
-    return {grupo,animar,interior:elegirInterior,conductor,cuerpos:partes.map(p=>p.carro)}
+    return {grupo,animar,anunciar,interior:elegirInterior,conductor,cuerpos:partes.map(p=>p.carro)}
   }
   crear.materiales=[barniz,cristal,fachada,interior,señal,fuelleMat,salon.material]
   // Adelanta la geometría del salón completo (unos milisegundos) sin mostrarla.

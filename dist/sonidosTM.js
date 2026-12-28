@@ -2,6 +2,7 @@
 // apagado, rodadura y avisos a bordo. Usa la mezcla de sonidos.js. Los avisos
 // son pistas cortas de calle/tm que se bajan cuando hacen falta.
 import {cortesTM,claveRuta,GENERALES} from './avisosTM.js'
+import {servicio} from './marchaTM.js'
 import {mueblesTM} from './pasosTM.js'
 const {abs,cos,hypot,max,min,random,sin}=Math
 // Rutas nuevas que esperan su grabación (source/transmilenio/grabar_avisos.py): dicen las paradas, no la ruta.
@@ -18,7 +19,7 @@ export function guionTM(azar=random){
   if(!q)return null
   if(q.r!==recorrido){recorrido=q.r;anunciada=false;sale=cerca=consejo=-1}
   if(ocupado)return null
-  const {paradas,ruta,destino,continuo}=q.r,A=paradas[q.indice],B=paradas[q.indice+1]
+  const {paradas,continuo}=q.r,{ruta,destino}=servicio(q),A=paradas[q.indice],B=paradas[q.indice+1]
   if(q.p>0){
    if(anunciada||!ruta||t-desde<1.1||q.p<6)return null
    anunciada=true
