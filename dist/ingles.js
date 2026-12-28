@@ -491,6 +491,8 @@ export default {
  "Última parada":"Last stop",
  "Próxima: {parada}":"Next: {parada}",
  "Próximos buses":"Next buses",
+ "Bájate en {parada} · a {n} m":"Get off at {parada} · {n} m away",
+ "{parada} · bájate aquí":"{parada} · get off here",
  "Llegando":"Arriving",
  "{n} min":"{n} min",
  "Trabajo":"Job",

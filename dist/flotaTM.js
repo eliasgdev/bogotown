@@ -1,6 +1,7 @@
 // Flota troncal: buses que recorren recorridosTM.js de portal a portal.
 // Lejos del jugador solo avanza un número por bus. Cerca (560 m) entran a la
 // simulación completa: arrimo al andén, puertas, turnos por vagón y choques.
+import {bajada} from './bajadaTM.js'
 import {recorridosTM} from './recorridosTM.js'
 import {ATRAS,DELANTE,MEDIO,cajas,corredor,desvio,enlazar,posar,sobreEje} from './marchaTM.js'
 import {enMapa} from './cobertura.js'
@@ -362,7 +363,8 @@ export function flotaTM(capa,crear,altura,offsetPuente){
   return false
  }
  // Lo que falta para que pase cada servicio por un vagón, del más cercano al más lejano: [{ruta,destino,falta}], en segundos.
- function proximos(estacion,pieza){
+ // Con `meta`, un punto [x,z], cada servicio que acerque trae además `baja`: la parada donde conviene bajarse.
+ function proximos(estacion,pieza,meta=null){
   const r=[]
   for(const o of red)for(const s of o.paradas){
    if(s.id!==estacion||s.pieza!==pieza)continue
@@ -382,7 +384,7 @@ export function flotaTM(capa,crear,altura,offsetPuente){
    if(falta===Infinity)continue
    const igual=r.find(q=>q.ruta===v.ruta&&q.destino===v.destino)
    if(igual)igual.falta=min(igual.falta,falta)
-   else r.push({ruta:v.ruta,destino:v.destino,falta})
+   else r.push({ruta:v.ruta,destino:v.destino,falta,baja:bajada(v,v===o?o.paradas.indexOf(s):0,meta)})
   }
   return r.sort((a,b)=>a.falta-b.falta)
  }
