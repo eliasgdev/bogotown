@@ -5,6 +5,7 @@
 import {bajada} from './bajadaTM.js'
 import {puertasBus} from './articulado.js'
 import {cuerposBus,libreBus,PISO_BUS,TECHO_BUS} from './interiorArticulado.js'
+import {servicio} from './marchaTM.js'
 const {abs,atan2,cos,hypot,max,sin}=Math
 const MEDIO=1.29,VANO=.40
 export function viajeTM(){
@@ -87,16 +88,23 @@ export function viajeTM(){
   return g.position.y+PISO_BUS-v*sin(g.rotation.x)-altura(x,z)
  }
  function letrero(){
-  const {q}=bordo,s=q.r.paradas[q.indice-(q.p>0?1:0)]
-  return (q.r.ruta?q.r.ruta+' · ':'')+q.r.destino+(s?(q.p>0?' · ':' · Próxima: ')+s.nombre:' · Última parada')
+  const {q}=bordo,r=servicio(q),s=q.r.paradas[q.indice-(q.p>0?1:0)]??(r===q.r?null:r.paradas[0])
+  return (r.ruta?r.ruta+' · ':'')+r.destino+(s?(q.p>0?' · ':' · Próxima: ')+s.nombre:' · Última parada')
  }
  // Lo que muestra el tablero: la parada actual o la próxima, y las que siguen.
  let hoja=null
  // Con un punto marcado en el mapa, `baja` dice en cuál de ellas bajarse.
  function itinerario(meta=null){
   if(!bordo)return hoja=null
-  const {q}=bordo,en=q.p>0,i=q.indice-(en?1:0)
-  if(hoja?.r!==q.r||hoja.i!==i||hoja.en!==en||hoja.meta!==meta)hoja={r:q.r,i,en,meta,baja:bajada(q.r,i,meta),ruta:q.r.ruta,destino:q.r.destino,paradas:q.r.paradas.slice(i,i+4).map(s=>s.nombre),faltan:max(0,q.r.paradas.length-i-(en?1:0))}
+  const {q}=bordo,en=q.p>0,i=q.indice-(en?1:0),r=servicio(q)
+  if(hoja?.r!==r||hoja.i!==i||hoja.en!==en||hoja.meta!==meta){
+   const vienen=q.r.paradas.slice(i)
+   if(r!==q.r)vienen.push(...r.paradas)
+   // En la terminal ya manda la ruta de regreso: su parada se cuenta desde la lista que se muestra.
+   let baja=bajada(r,r===q.r?i:0,meta)
+   if(baja&&r!==q.r)baja={...baja,i:i+(en?1:0)+baja.i}
+   hoja={r,i,en,meta,baja,ruta:r.ruta,destino:r.destino,paradas:vienen.slice(0,4).map(s=>s.nombre),faltan:max(0,vienen.length-(en?1:0))}
+  }
   return hoja
  }
  return {camara,altoSalon:TECHO_BUS-PISO_BUS-.2,

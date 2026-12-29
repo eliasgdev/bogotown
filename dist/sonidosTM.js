@@ -3,6 +3,7 @@
 // son pistas cortas de calle/tm que se bajan cuando hacen falta.
 import {cortesTM,claveRuta,GENERALES} from './avisosTM.js'
 import {mueblesTM} from './pasosTM.js'
+import {servicio} from './marchaTM.js'
 const {abs,cos,hypot,max,min,random,sin}=Math
 // Rutas nuevas que esperan su grabación (source/transmilenio/grabar_avisos.py): dicen las paradas, no la ruta.
 export const SIN_GRABAR=new Set(['r-b75-portal-norte','r-h75-portal-usme'])
@@ -16,9 +17,10 @@ export function guionTM(azar=random){
  return (bus,t,ocupado)=>{
   if(bus!==q){q=bus;desde=t;recorrido=null;sale=cerca=consejo=-1}
   if(!q)return null
-  if(q.r!==recorrido){recorrido=q.r;anunciada=false;sale=cerca=consejo=-1}
+  const sirve=servicio(q)
+  if(sirve!==recorrido){recorrido=sirve;anunciada=false;sale=cerca=consejo=-1}
   if(ocupado)return null
-  const {paradas,ruta,destino,continuo}=q.r,A=paradas[q.indice],B=paradas[q.indice+1]
+  const {ruta,destino}=sirve,{paradas,continuo}=q.r,A=paradas[q.indice],B=paradas[q.indice+1]
   if(q.p>0){
    if(anunciada||!ruta||t-desde<1.1||q.p<6)return null
    anunciada=true
