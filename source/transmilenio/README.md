@@ -108,7 +108,8 @@ node source/prueba_caminosTM.mjs
 
 - `afueraTM.js` mueve a cada persona en coordenadas del camino (metros desde la boca y metros a un costado). Nadie se sale del tablero ni pisa la calzada fuera de una cebra.
 - La gente nace y se retira a más de 75 m o a espaldas del jugador. Quien llega a su destino a la vista espera ahí y, si no lo dejan de mirar, se devuelve.
-- Sin salida a la calle: Portal Norte (en la realidad es un túnel; solo hay transbordo entre plataformas) y Portal 20 de Julio (faltan cebras desde sus bocas).
+- Sin salida a la calle: Portal 20 de Julio (faltan cebras desde sus bocas).
+- Portal Norte entra por el puente peatonal de la Calle 174: `portalNortePlano.js` trae el tablero, el mezanine y las escaleras, y ajusta la planta oficial al cargar (`ajustarPlanta`). Lo prueba `source/prueba_portalNorteAcceso.mjs`.
 
 ## Recorridos, flota y estructuras
 
@@ -126,9 +127,20 @@ node source/transmilenio/prueba_red.mjs
 
 - `agregar.mjs carpeta-de-datos` suma rutas por los tramos y puestos que ya existen, sin rehacer la red ni las estructuras. Así entraron B75 y H75, con el GTFS del 21 de diciembre de 2026; también están en `SERVICIOS` de `recorridos.py`.
 - Al terminar un recorrido el bus sigue por otro (`sigue`), así que en los portales no aparece ni desaparece nadie. Solo se corta en Soacha, 30 m después del borde del mapa.
+- Parado en la última parada, el bus ya anuncia la ruta que sigue (`servicio` en `marchaTM.js`): letrero, tablero y voz. En el Portal Sur, el 80, Américas y Tunal la vuelta no tiene parada propia, así que ese es el único momento para verla y subirse. Lo prueba `source/prueba_letreroTM.mjs`.
 - `corregir` deja el carril paralelo al andén, lo corre hasta 4,22 m del borde donde cabe un segundo bus y lo saca de las piezas de estación. `despejar` repite la revisión con la carrocería completa. Los nodos corregidos son comunes a todas las rutas.
 - Cada parada usa el vagón que dice el GTFS. `repartir` pasa rutas a los vagones que quedaban solos. Los puestos son los mismos de `centros()` en `estacionTM.js`, para que las puertas coincidan.
 - El articulado abre por la izquierda. Las plataformas a la derecha de la marcha son de alimentadores y duales, y no se usan.
 - `marchaTM.js` es la cinemática (eje, arrimo, huella) y `flotaTM.js` la flota. Las constantes de `marchaTM.js` están repetidas al comienzo de `recorridos.py`: hay que cambiarlas juntas.
 - Entre el Portal Américas e Islandia no hay calzada exclusiva: K63 y Z63 van por la calzada mixta de la carrera 86 y la transversal 85.
 - `estructuras.py` calcula la rasante sobre el MDT con 4,85 m libres y pendiente de diseño de 6,6 a 8 %. Son cotas estimadas, no levantadas. Al final imprime cada puente y cada paso inferior con su resultado, incluidos los que no caben y quedan a ras.
+
+## Portal de la 80
+
+En la realidad se entra por una rotonda, se baja a un túnel bajo las calzadas de los buses y unas escaleras suben a cada plataforma. El juego no tiene túneles peatonales: aquí la galería va a ras, con cebras, y las escaleras suben desde un paso que parte cada plataforma en su codo.
+
+- `portal80Plano.js`: planta. `ajustarPortal80` cambia las piezas del esquema oficial por cuatro tramos rectos de plataforma y cuatro escaleras. La plataforma 2 va primero porque cada parada de `recorridosTM.js` guarda el número de su pieza.
+- `portal80Acceso.js`: rotonda, torniquetes, galería, escaleras, cubiertas y cercha azul. `portal80Plaza.js`: plazoleta, rejas y patios.
+- `sinControl` en la estación evita los torniquetes corrientes en las escaleras: el control está en la rotonda.
+- Al regenerar `accesosTM.js` o `caminosTM.js` hay que volver a poner las dos cebras de la 4000 y correr `caminos.mjs --solo "Portal 80"`; la primera fila de `D20` en `recorridosTM.js` termina en la pieza 1.
+- Prueba: `source/prueba_portal80.mjs`, que va de la calle a los cuatro tramos y vuelve.

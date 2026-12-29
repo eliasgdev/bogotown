@@ -413,36 +413,11 @@ function* espejosBarco(b,T,t,n,agua){
  }
 }
 
-const huellasPlaza=[
- [[-3026,3406],[-2977,3427],[-2955,3503],[-2917,3541],[-2887,3589],[-2876,3635],[-2819,3712],[-2794,3734],[-2834,3754],[-2864,3730],[-2892,3665],[-2914,3604],[-2945,3577],[-2970,3518],[-2992,3452],[-3027,3437]],
- puntos(-2919,3556,32,33,32),
-]
-
+// El óvalo, las gradas y el emblema de la Plaza de Eventos están en simonBolivarParque.js; aquí queda la tarima, al sur.
 function* plaza(b,T,t,n,altura){
- const a=[-3003,3419],c=[-2823,3739],alpha=Math.atan2(c[1]-a[1],c[0]-a[0])
- // El eje duro conserva las dos bandas longitudinales de césped de la foto aérea.
- for(const pts of huellasPlaza){
-  if(t!=='-11_14')break
-  suelo(b,T,pts,'paving',0xbebbb2,.28,6.4)
-  yield
- }
- const bordes=[
-  [[-3001,3421],[-2986,3470],[-2971,3530],[-2940,3593],[-2902,3662],[-2850,3728],[-2820,3752]],
-  [[-2968,3432],[-2930,3461],[-2895,3508],[-2867,3561],[-2842,3627],[-2817,3679],[-2797,3730]],
- ]
- if(t==='-11_14'){
-  for(const borde of bordes)yield* recorrido(b,borde,2.3,.297,'paving',0xc8c3b8,n===2?4:8)
-  if(n){
-   for(const bdr of bordes)for(let i=0;i<bdr.length-1;i++){
-    const p=interp(bdr[i],bdr[i+1],.38),q=interp(bdr[i],bdr[i+1],.77)
-    farola(b,...p,alpha+.9)
-    banca(b,...q,alpha)
-   }
-  }
- }
- if(t==='-12_14'){
+ if(t==='-11_15'){
   // Montaje desmontable, de la familia de tarimas que se usa para eventos.
-  const x=-2998,z=3436,piso=altura(x,z)+.25,ang=alpha-Math.PI/2
+  const x=-2822,z=3727,piso=altura(x,z)+.25,ang=2.64
   const P=(u,v)=>[x+Math.cos(ang)*u-Math.sin(ang)*v,z+Math.sin(ang)*u+Math.cos(ang)*v]
   const Y=(p,h)=>piso+h-altura(...p)
   const bloque=(u,v,w,d,h,H,col)=>{
@@ -649,7 +624,7 @@ export function* dibujar(batch,t,n,_d,altura,T,mats={}){
  yield* zonaInfantil(b,T,sector,n,altura)
  yield* muelles(b,T,sector,n)
  yield* mobiliarioParque(b,sector,n)
- if(sector==='-12_14'||sector==='-11_14')yield* plaza(b,T,sector,n,altura)
+ if(sector==='-11_15')yield* plaza(b,T,sector,n,altura)
  if(sector==='-11_14')yield* pasoMuseo(b,n,altura)
  if(sector==='-13_15')yield* templete(b,T,n,altura)
  if(sector==='-13_17')yield* concha(b,T,n,altura)

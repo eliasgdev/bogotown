@@ -23,6 +23,9 @@ import {vendedoresPueblos} from './iglesiasPueblosDatos.js'
 import {genteJusticia,puestosJusticia} from './justiciaDatos.js'
 import {genteAndresitos} from './sanAndresitosAnden.js'
 import {genteCentros,puestosCentros} from './centrosRestantesGente.js'
+import {pieEnCapa} from './pisosCerro.js'
+import {alturaGente} from './genteAltura.js'
+import {zonasGente} from './genteZonas.js'
 const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 
 // Tope de puestos cargados, personas que atienden y clientes.
@@ -772,7 +775,7 @@ function moverSemaforo(q,dt,reloj,p,t){
 export function vendedores({altura:a}){
  altura=a
  let lote=null,ids=null
- const lugares=new Map(),activos=new Map(),esquinas=new Map()
+ const lugares=new Map(),activos=new Map(),esquinas=new Map(),fijos=[...FIJOS]
  let costo=0,jugador=null,entornoPrevio=null,cx=Infinity,cz=Infinity,periodo=-1,reintentar=false,pendientes=[],datos=[],espera=0
  const matriz=new T.Matrix4(),giro=new T.Quaternion(),pos=new T.Vector3(),uno=new T.Vector3(1,1,1)
  function colocar(id,x,y,z,a){
@@ -788,7 +791,7 @@ export function vendedores({altura:a}){
    if(!lugares.has(k))lugares.set(k,{...l,clave:k,semilla:l.semilla??hash(l.x,l.z,1),peso:l.peso??PESO[l.cat],estado:null})
   }
   for(const s of datos)for(const l of s.lugares)agregar(l)
-  for(const l of FIJOS)agregar(l)
+  for(const l of fijos)agregar(l)
   for(const [k] of lugares)if(!vistos.has(k)&&!activos.has(k))lugares.delete(k)
  }
  // Lugar aceptado: ninguno de mayor prioridad, ya ubicado, a menos de SEPARACION.
@@ -937,12 +940,30 @@ export function vendedores({altura:a}){
   soltar(q.persona);q.persona=null
  }
  // Gente de las plazas de mercado: atiende, compra o lleva la zorra. Sólo los más cercanos, hasta GENTE.
- const puestosPlaza=[...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros].map((f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0}))
+ const enPie=f=>alturaGente[f.x+','+f.z]!==-1,puesta=(f,i)=>({f,i,persona:null,ramo:-1,tela:-1,zorra:-1,px:f.x,pz:f.z,s:0,ida:1,pausa:0,d:0})
+ const puestosPlaza=[...gentePlazas,...genteVictorino,...gente19,...genteRevisados,...genteNorteOriental,...genteServicios,...genteJusticia,...genteAndresitos,...genteCentros].filter(enPie).map(puesta)
+ // `capa`: está sobre un piso levantado (pisosCerro.js), no sobre el terreno.
+ const pieDe=({f,px,pz})=>f.capa?pieEnCapa(px,pz,altura(px,pz)):altura(px,pz)+.2+(alturaGente[f.x+','+f.z]??0)
  let elegidos=new Set(),repaso=0
+ // Las listas de una zona llegan con el jugador a menos de CERCA de ella: a 100 km/h, unos veinte segundos antes de verse.
+ const CERCA=600,zonas=zonasGente.map(z=>({z,desde:0}))
+ function traerZonas(p,now){
+  for(let k=zonas.length;k--;){
+   const q=zonas[k],[x0,z0,x1,z1,cargar,gente,puestos]=q.z
+   if(q.desde>now||p.x<x0-CERCA||p.x>x1+CERCA||p.z<z0-CERCA||p.z>z1+CERCA)continue
+   // Si no llega, otra vez a los quince segundos.
+   q.desde=Infinity
+   cargar().then(m=>{
+    zonas.splice(zonas.indexOf(q),1)
+    for(const f of m[gente]??[])if(enPie(f))puestosPlaza.push(puesta(f,puestosPlaza.length))
+    if(puestos){fijos.push(...m[puestos]);if(entornoPrevio){recolectar(entornoPrevio);cx=Infinity}}
+   },e=>{console.warn('Gente de la zona',e);q.desde=now+15000})
+  }
+ }
  function plazas(dt,p,t,now){
   repaso-=dt
   if(repaso<=0){
-   repaso=.4
+   repaso=.4;traerZonas(p,now)
    const cerca=[]
    const madrugada=horaLocal>=0&&horaLocal<9
    // Quien trabaja de madrugada no llega más tarde; el que ya estaba a la vista se queda hasta que uno se aleje.
@@ -953,7 +974,7 @@ export function vendedores({altura:a}){
   for(const q of elegidos){
    const {f}=q
    if(!q.persona){
-    const v=q.persona=persona(f.modelo,hash(f.x,f.z,7),q.px,altura(q.px,q.pz)+.2,q.pz,f.a,!!f.ruta)
+    const v=q.persona=persona(f.modelo,hash(f.x,f.z,7),q.px,pieDe(q),q.pz,f.a,!!f.ruta)
     if(f.gesto||f.zorra)v.florista=f.zorra?{gesto:'empuja'}:f
     v.mirar=f.ruta?null:f.a;v.alcance=RADIO_PERSONA+8;v.cliente=f.gesto==='escoge'||f.gesto==='lleva'||!!f.ruta;v.ocupada=f.gesto==='arma'
     if(f.gesto==='arma')v.bajar=.42
@@ -977,7 +998,7 @@ export function vendedores({altura:a}){
     if(v.walk){v.walk.weight=anda?1:0;v.idle.weight=anda?0:1;v.walk.timeScale=vel*v.duracion/1.45}
     if(anda)v.mix.update(dt)
    }
-   g.position.y=altura(q.px,q.pz)+.2
+   g.position.y=pieDe(q)
    if(!f.ruta||q.pausa>0)animar(v,dt,t,p)
    else if(f.zorra)gesto(v,t)
    if(f.zorra){
