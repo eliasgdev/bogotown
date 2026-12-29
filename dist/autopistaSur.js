@@ -6,7 +6,7 @@ import {sectorUrbano} from './urbana.js'
 import {crearSeparador,dibujarSeparador} from './separadorAvenida.js'
 import {bandas,contornos,copas,medio,pasto,sueltos} from './autopistaSurSeparador.js'
 import {huellas,pilasSolas,puenteBosa,puestos} from './autopistaSurDatos.js'
-import {abiertos,columnasBomba,dibujarFrentes,frentes,sustituye} from './autopistaSurFrentes.js'
+import {abiertos,columnasBomba,cuerpoFerrea,dibujarFrentes,frentes,sustituye} from './autopistaSurFrentes.js'
 import {pasarelasAutopista} from './autopistaSurPasarelas.js'
 import {pisos,soacha} from './autopistaSurPisos.js'
 const {PI,abs,atan2,cos,floor,hypot,max,min,sin}=Math
@@ -44,7 +44,8 @@ export function arboladoOnce(id,d){
  abiertosDe.set(id,d[1].filter(p=>abiertos.has(p[0])).map(p=>p[3]))
 }
 // ---------- Choques ----------
-export const huellasCentro=id=>abiertos.has(id)?[]:undefined
+// La estación férrea choca donde se ven sus muros, no en la huella del catastro.
+export const huellasCentro=(id,ring)=>abiertos.has(id)?[]:id===2204739117?[cuerpoFerrea(ring)]:undefined
 const ANCHO=2.6,FONDO=1.5
 export function obstaculosTerrazas(id,rect){
  for(const r of abiertosDe.get(id)??[])for(const [x,z] of columnasBomba(r))rect(x,z,1.1,1.1)
