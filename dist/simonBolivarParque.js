@@ -86,7 +86,7 @@ export function murosInstitucionales(id,rect){
  const pon=(x,z,w,f,a=0)=>{if(celdaDe([x,z])===id)rect(x,z,w,f,a)}
  for(const [x,z] of mastiles)pon(x,z,.6,.6)
  for(const {a,b} of vasos)pon(...mezcla(a,b,.5),largo(a,b),4.4,giro(a,b))
- pon(-2822,3727,28,12,2.64);pon(...taquilla,3,2.4,giro([0,0],q));pon(...tarima.p,tarima.w,tarima.d,tarima.a);for(const [x,z] of taquillas)pon(x,z,5,3,.13)
+ pon(...taquilla,3,2.4,giro([0,0],q));pon(...tarima.p,tarima.w,tarima.d,tarima.a);for(const [x,z] of taquillas)pon(x,z,5,3,.13)
  for(const {p,a,ancho} of porterias)for(const s of [-1,1])pon(p[0]+cos(a)*s*(ancho/2+1.4),p[1]+sin(a)*s*(ancho/2+1.4),2.8,.8,a)
 }
 const rgb=c=>typeof c==='number'?c:parseInt(c.slice(1),16)

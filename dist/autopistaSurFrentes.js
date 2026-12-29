@@ -3,7 +3,6 @@
 // distancia, son una cara con las ventanas del sombreador (material `urbano`).
 import {alEje} from './autopistaSurDatos.js'
 import {borde,desde,entre,horario,recta} from './nacional.js'
-import {soacha} from './autopistaSurPisos.js'
 import {arco,cinta,disco,frase,gasolinera,mover,nave,palabra,placa,ponerEnMuro,totem} from './almacenesMarcas.js'
 const {abs,atan2,ceil,floor,hypot,max,min,round}=Math
 const LAD='ladrilloFoto',LISO='solid',vidrio='#55646c'
@@ -67,8 +66,6 @@ export const frentes={
  2999370021:['gris',3,{toldo:1}],2999370023:['gris',2,{toldo:1}],2999370024:['gris',3,{ladrillo:1,toldo:1}],
  2999370011:B(9,'#a8604a','#74726c',{frente:'nave',m:LAD}),2999370012:B(8,'#b9b6ab','#8f8d86',{frente:'nave'}),2999370013:B(8,'#b0aca0','#84827b',{frente:'nave'}),2999370014:B(6,'#b2654c','#34509a',{frente:'nave',m:LAD}),2999370015:B(5.5,'#d2d2cc','#e2e2dc',{frente:'nave'}),2999370016:B(7,'#cfd2cf','#d6d5cc',{frente:'nave'})
 }
-// Relleno de Soacha: casas de dos y tres pisos, y bodegas lisas al sur.
-for(const [id,p] of soacha)frentes[id]=p===1?B(7,['#c3c0b5','#a8604a','#b9b6ab'][id%3],['#84827b','#74726c','#8f8d86','#4f6fa3'][id%4]):['gris',p,{ladrillo:id%2}]
 export const sustituye=id=>id in frentes
 // La marquesina de una bomba choca en sus columnas, no en su huella.
 export const abiertos=new Set(Object.keys(frentes).filter(k=>frentes[k][0]==='bomba').map(Number))

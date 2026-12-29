@@ -334,6 +334,23 @@ const conjuntos=[
  [zona(-23,-10,15,27),()=>import('./salitre.js'),'dibujar'],
  // Altavista, El Ensueño, Milenio Plaza, Gran Plaza Bosa y Mi Centro El Porvenir.
  [enCeldas('-37_55 3_69 3_70 4_69 -21_58 -21_57 -22_58 -35_41 -35_42 -36_54 -45_43 -44_43 -36_41 -37_54 -22_57 -36_42'),()=>import('./centrosRestantes.js'),'dibujar'],
+ // Soacha: Ventura Terreros, Gran Plaza, Mercurio y Unisur.
+ [enCeldas('-37_63 -38_62 -37_62 -38_63'),()=>import('./venturaTerreros.js'),'dibujar'],
+ [enCeldas('-41_65'),()=>import('./granPlazaSoacha.js'),'dibujar'],
+ [enCeldas('-42_64 -41_64 -41_65'),()=>import('./mercurioSoacha.js'),'dibujar'],
+ [enCeldas('-41_67 -41_66'),()=>import('./unisur.js'),'dibujar'],
+ // Soacha: salud, seguridad, centro cívico, SENA y colegios.
+ [enCeldas('-38_60 -38_61 -38_66 -38_67 -39_60 -39_64 -39_66 -41_61 -41_64'),()=>import('./soachaPublicoSalud.js'),'dibujar'],
+ [enCeldas('-36_65 -38_60 -38_62 -38_63 -38_67 -44_67 -44_68'),()=>import('./soachaPublicoSeguridad.js'),'dibujar'],
+ [enCeldas('-36_59 -38_60 -38_61 -40_60 -40_61 -40_62 -40_63'),()=>import('./soachaPublicoColegios.js'),'dibujar'],
+ [enCeldas('-35_63 -36_65 -37_66 -38_67 -41_67 -43_67'),()=>import('./soachaPublicoColegiosSur.js'),'dibujar'],
+ [enCeldas('-36_60 -36_61 -37_60 -37_61'),()=>import('./soachaPublicoSena.js'),'dibujar'],
+ // Iglesias de Soacha hasta San Mateo.
+ [enCeldas('-39_60 -40_60 -36_59 -38_67 -40_62 -38_65 -38_60'),()=>import('./soachaVidaIglesias.js'),'dibujar'],
+ // Comercio, industria y estaciones de servicio de Soacha.
+ [enCeldas('-35_59 -36_60 -37_60 -37_61 -41_63 -39_64 -40_64 -41_66 -38_64 -38_61 -40_65'),()=>import('./soachaVidaAvenidas.js'),'dibujar'],
+ // Conjuntos de Terreros, San Mateo y El Rincón de Santa Fe.
+ [enCeldas('-37_63 -37_64 -36_63 -38_64 -36_64 -37_65 -36_65 -35_64 -35_65 -36_66 -35_66 -42_64 -42_65 -43_62 -43_63 -42_62 -42_63 -39_64 -39_65 -40_66 -40_67 -38_65 -38_66 -37_66 -41_63 -41_64'),()=>import('./soachaVidaConjuntos.js'),'dibujar'],
  // Centro Mayor, Plaza de las Américas, Galerías, Ciudad Tunal y Paseo Villa del Río.
  [enCeldas('-10_47 -10_48 -10_54 -11_47 -1_18 -20_39 -20_40 -21_39 -23_51 -2_18'),()=>import('./centrosSur.js'),'dibujar'],
  // Plaza Central, Multiplaza, El Edén, Mallplaza NQS y Tintal Plaza.
@@ -395,7 +412,7 @@ const conjuntos=[
  // Alkosto, Jumbo, Éxito, Makro y Easy sueltos del centro y el sur.
  [enCeldas('3_17 -3_30 -28_54 -23_51 -45_47 -45_46 -36_54 -29_41 -20_57 -18_49 -17_49 -3_31 -3_34 2_17 3_51 -28_41 -2_30 -2_31 -18_48 -20_58'),()=>import('./almacenesSur.js'),'dibujar'],
  // Autopista Sur, de la 30 a Soacha. Va después de almacenesSur: cede sus predios.
- [enCeldas('-11_47 -12_47 -12_48 -13_47 -13_48 -14_48 -15_48 -15_49 -16_49 -17_49 -18_49 -18_50 -19_50 -20_50 -20_51 -21_51 -22_51 -22_52 -23_51 -23_52 -24_52 -24_53 -25_52 -25_53 -26_53 -26_54 -27_54 -28_54 -28_55 -29_55 -30_55 -31_55 -31_56 -32_56 -33_56 -33_57 -34_57 -34_58 -35_57 -35_58 -16_48 -17_48 -19_49 -19_51 -21_52 -24_51 -25_54 -27_53 -27_55 -29_56 -30_56 -32_57 -36_58 -37_59 -21_50 -34_56'),()=>import('./autopistaSur.js'),'dibujar'],
+ [enCeldas('-11_47 -12_47 -12_48 -13_47 -13_48 -14_48 -15_48 -15_49 -16_49 -17_49 -18_49 -18_50 -19_50 -20_50 -20_51 -21_51 -22_51 -22_52 -23_51 -23_52 -24_52 -24_53 -25_52 -25_53 -26_53 -26_54 -27_54 -28_54 -28_55 -29_55 -30_55 -31_55 -31_56 -32_56 -33_56 -33_57 -34_57 -34_58 -35_57 -35_58 -16_48 -17_48 -19_49 -19_51 -21_52 -24_51 -25_54 -27_53 -27_55 -29_56 -30_56 -32_57 -36_58 -35_59 -21_50 -34_56'),()=>import('./autopistaSur.js'),'dibujar'],
  // Venecia, Colmotores, Madelena, Candelaria La Nueva y Sierra Morena (source/tunjuelitoOccidente).
  [enCeldas('-15_52 -15_53 -16_54 -16_55 -16_56 -16_57 -16_58 -17_50 -17_51 -17_54 -17_55 -17_56 -17_57 -17_58 -17_61 -18_51 -18_52 -18_54 -18_55 -18_56 -18_57 -18_58 -18_61 -19_54 -19_55 -19_63 -19_64 -20_53 -20_61 -20_62 -20_63 -20_64 -20_65 -21_53 -21_54 -21_55 -21_56 -21_57 -21_58 -21_60 -21_61 -22_55 -22_56 -22_57 -22_60 -22_61 -23_56 -23_57 -23_60 -23_61 -23_62 -24_56 -24_57 -24_60 -24_61 -24_62 -25_62'),()=>import('./tunjuelitoOccidente.js'),'dibujar'],
  // Escaleras de la ladera, de Candelaria La Nueva a Potosí.

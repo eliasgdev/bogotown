@@ -1,6 +1,6 @@
 # TransMilenio troncal en el simulador
 
-La red se levanta desde la planta real de cada estación. El inventario del 21 de diciembre de 2026 tiene 153 estaciones dentro del mapa: 145 abiertas con andenes caminables, Museo Nacional (subterránea, solo sus bocas, en `museoTM.js`) y 7 cerradas por el metro, que se ven tras un cerramiento: Tercer Milenio, Calle 19, Calle 34, Calle 45, Calle 63, Calle 76 y Hospital. Quedan fuera del mapa La Despensa, León XIII, Terreros y San Mateo, en Soacha.
+La red se levanta desde la planta real de cada estación. El inventario del 21 de diciembre de 2026 tiene 157 estaciones dentro del mapa: 149 abiertas con andenes caminables, Museo Nacional (subterránea, solo sus bocas, en `museoTM.js`) y 7 cerradas por el metro, que se ven tras un cerramiento: Tercer Milenio, Calle 19, Calle 34, Calle 45, Calle 63, Calle 76 y Hospital..
 
 ## Qué hace cada módulo
 
@@ -49,7 +49,7 @@ python3 planta.py referencia.json
 
 ## Pruebas
 
-- `source/prueba_estacionesTM.mjs`: las 145 abiertas. Asiento del andén entre 0,75 y 1,90 m sobre el terreno, costado del bus a 0,05–0,35 m del borde, camino a pie desde la calle hasta cada grupo de andenes y personas adentro. `--detalle` lista las fallas.
+- `source/prueba_estacionesTM.mjs`: las 149 abiertas. Asiento del andén entre 0,75 y 1,90 m sobre el terreno, costado del bus a 0,05–0,35 m del borde, camino a pie desde la calle hasta cada grupo de andenes y personas adentro. `--detalle` lista las fallas.
 - `source/prueba_estacionTM.mjs`, `prueba_accesosTM.mjs`, `prueba_recorridosTM.mjs`, `prueba_atascosTM.mjs`, `prueba_pasajerosTM.mjs`, `prueba_viajeTM.mjs` y `prueba_interiorBus.mjs`: cada pieza por separado.
 - `ver_viaje.mjs` hace el viaje completo en Chrome con las teclas del juego. `medir_costo.mjs` compara tiempo, llamadas y triángulos entre dos carpetas `dist`. `diagnostico.mjs` calcula la nota por estación.
 
@@ -126,7 +126,7 @@ node source/transmilenio/prueba_red.mjs
 ```
 
 - `agregar.mjs carpeta-de-datos` suma rutas por los tramos y puestos que ya existen, sin rehacer la red ni las estructuras. Así entraron B75 y H75, con el GTFS del 21 de diciembre de 2026; también están en `SERVICIOS` de `recorridos.py`.
-- Al terminar un recorrido el bus sigue por otro (`sigue`), así que en los portales no aparece ni desaparece nadie. Solo se corta en Soacha, 30 m después del borde del mapa.
+- Al terminar un recorrido el bus sigue por otro (`sigue`), así que en los portales no aparece ni desaparece nadie.
 - Parado en la última parada, el bus ya anuncia la ruta que sigue (`servicio` en `marchaTM.js`): letrero, tablero y voz. En el Portal Sur, el 80, Américas y Tunal la vuelta no tiene parada propia, así que ese es el único momento para verla y subirse. Lo prueba `source/prueba_letreroTM.mjs`.
 - `corregir` deja el carril paralelo al andén, lo corre hasta 4,22 m del borde donde cabe un segundo bus y lo saca de las piezas de estación. `despejar` repite la revisión con la carrocería completa. Los nodos corregidos son comunes a todas las rutas.
 - Cada parada usa el vagón que dice el GTFS. `repartir` pasa rutas a los vagones que quedaban solos. Los puestos son los mismos de `centros()` en `estacionTM.js`, para que las puertas coincidan.
