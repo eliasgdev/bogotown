@@ -6,7 +6,7 @@ The [MIT](LICENSE) license covers our own code. Everything on this page keeps th
 
 | Source | What we use | License |
 | --- | --- | --- |
-| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), partly through Geofabrik and BBBike extracts | Streets, names, parks, shops, boundaries, TransMilenio, El Dorado and Guaymaral | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
+| © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), partly through Geofabrik and BBBike extracts | Streets, names, parks, shops, boundaries, TransMilenio, El Dorado, Guaymaral, gated blocks, business names and trades across the city | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | Unidad Administrativa Especial de Catastro Distrital (UAECD) | Buildings, lots, blocks and address plates | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Instituto Distrital de Recreación y Deporte (IDRD) | Ciclovía: routes, stretches and opening hours. Adapted to the streets of the game | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | IDECA and UAECD | Digital terrain model of Bogotá 2025 | CC BY 4.0 |
@@ -30,6 +30,7 @@ The data was reprojected, cropped and simplified. Data derived from OpenStreetMa
 - **Tree leaves:** [EZ Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck, [MIT](dist/greenheck.txt).
 - **Textures and skies:** [Poly Haven](https://polyhaven.com/license) and [ambientCG](https://ambientcg.com), CC0.
 - **Sports car engine:** [Generic V8 Engine Sound](https://opengameart.org/content/generic-v8-engine-sound) by DerMeehdrescher / Meehdrescher Studios. Our adaptation, `dist/calle/v8.bin`, is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- **Monumento al Silencio (*16 Torres*, Eduardo Ramírez Villamizar, 1973):** our own model of the public sculpture, made in code from measurements over the Catastro orthoimages (UAECD).
 - **Announcements and crowd murmur:** synthetic voices by ElevenLabs. The announcements are fictional.
 - **Rendering engine:** [Three.js](https://threejs.org), [MIT](dist/three.txt).
 

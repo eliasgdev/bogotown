@@ -256,8 +256,9 @@ function* terminal(k,r,y0,pie){
  k.piso(q,'#a9adab',()=>y0+H);yield
 }
 // Estación férrea de Bosa: casa baja de teja a dos aguas con alero sobre el andén.
+export const cuerpoFerrea=r=>{const {l,u0,u1,v0,v1}=ejeLargo(r);return recta(l,(u0+u1)/2,(v0+v1)/2,u1-u0-1.6,v1-v0-1.6)}
 function* ferrea(k,r,y0,pie){
- const {l,u0,u1,v0,v1}=ejeLargo(r),W=u1-u0,D=v1-v0,c=recta(l,(u0+u1)/2,(v0+v1)/2,W-1.6,D-1.6),L=lados(horario(c)),o=(u,v,y)=>k.punto(desde(l,u,v),y),teja='#a5523a'
+ const {l,u0,u1,v0,v1}=ejeLargo(r),c=cuerpoFerrea(r),L=lados(horario(c)),o=(u,v,y)=>k.punto(desde(l,u,v),y),teja='#a5523a'
  for(const e of L){k.paño(e,0,e.largo,pie,y0+3.6-pie,'#d9d3c2');if(k.n===2&&e.largo>8){for(let s=1;s<e.largo-1.6;s+=3.2)k.paño(e,s,s+1.3,y0+.1,2.4,'#5a3f30','solid',.04)}}
  yield;const m=(v0+v1)/2,h=y0+3.4,g=y0+5.2;k.b.face('solid',[o(u1,v0,h),o(u0,v0,h),o(u0,m,g),o(u1,m,g)].reverse(),teja);k.b.face('solid',[o(u0,v1,h),o(u1,v1,h),o(u1,m,g),o(u0,m,g)].reverse(),teja)
  for(const [u,s] of [[u0,1],[u1,-1]]){const p=[o(u,v0,h),o(u,m,g),o(u,v1,h)];k.b.face('solid',p,'#d9d3c2');k.b.face('solid',[...p].reverse(),'#d9d3c2')}
