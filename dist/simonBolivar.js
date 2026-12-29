@@ -413,37 +413,6 @@ function* espejosBarco(b,T,t,n,agua){
  }
 }
 
-// El óvalo, las gradas y el emblema de la Plaza de Eventos están en simonBolivarParque.js; aquí queda la tarima, al sur.
-function* plaza(b,T,t,n,altura){
- if(t==='-11_15'){
-  // Montaje desmontable, de la familia de tarimas que se usa para eventos.
-  const x=-2822,z=3727,piso=altura(x,z)+.25,ang=2.64
-  const P=(u,v)=>[x+Math.cos(ang)*u-Math.sin(ang)*v,z+Math.sin(ang)*u+Math.cos(ang)*v]
-  const Y=(p,h)=>piso+h-altura(...p)
-  const bloque=(u,v,w,d,h,H,col)=>{
-   const p=P(u,v)
-   b.box('solid',col,p[0],Y(p,h),p[1],w,H,d,-ang)
-  }
-  bloque(0,0,27,11,.02,1.16,0x555652)
-  bloque(0,-5.4,26.8,.34,1.1,6.9,0x363b3a)
-  bloque(0,0,28.7,12.7,8.05,.47,0x4d524f)
-  for(const u of [-14.1,14.1])for(const v of [-5.8,5.8]){
-   const p=P(u,v)
-   b.box('solid',0x858a87,p[0],Y(p,.15),p[1],.42,8,.42,-ang)
-   if(n)for(let i=1;i<8;i++){
-    const A=P(u-.25,v),B=P(u+.25,v)
-    b.rod('solid',0x949994,vertice(A,Y(A,i)),vertice(B,Y(B,i+.52)),.045,.044,4)
-   }
-  }
-  if(n){
-   for(const u of [-12.7,12.7])for(let i=0;i<5;i++)bloque(u,4.76,.89,.56,2.25+i*.52,.47,0x292d2e)
-   for(let i=-5;i<=5;i++)bloque(i*2.15,5.98,.21,.21,7.7,.30,0x858882)
-   for(let k=0;k<6;k++)bloque(-9.8,6.1+k*.33,2.35,.408,.019,1.15-k*.172,0x676964)
-  }
-  yield
- }
-}
-
 function juego(b,T,n,pts,i,museo){
  let x=0,z=0
  for(const p of pts){x+=p[0]/pts.length;z+=p[1]/pts.length}
@@ -624,7 +593,6 @@ export function* dibujar(batch,t,n,_d,altura,T,mats={}){
  yield* zonaInfantil(b,T,sector,n,altura)
  yield* muelles(b,T,sector,n)
  yield* mobiliarioParque(b,sector,n)
- if(sector==='-11_15')yield* plaza(b,T,sector,n,altura)
  if(sector==='-11_14')yield* pasoMuseo(b,n,altura)
  if(sector==='-13_15')yield* templete(b,T,n,altura)
  if(sector==='-13_17')yield* concha(b,T,n,altura)

@@ -1103,7 +1103,7 @@ function* jardines(b,zonas,arboles,limites,calles,puestos){
  }
 }
 function* equipar(b,[vias,predios,zonas,arboles,bordes,nodos,,pasos=[]],nivel,edificios=frentes(predios)){
- const calles=segmentos(vias),limites=segmentos(bordes.map(p=>[0,0,'',p])),puestos=[]
+ const calles=segmentos(vias),limites=segmentos(bordes.map(p=>[0,0,'',p])),puestos=b.postes=[]
  const metalicos=[],redes=[]
  const pavimento=b.chunks?.paving
  let indice,consultas=0
