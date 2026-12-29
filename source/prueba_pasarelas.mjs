@@ -76,7 +76,7 @@ for(const entrada of datosPasarelas){
  for(const [tipo,ancho,puntos,soportes] of piezas){
   cantidad++
   pilares+=soportes.length
-  assert.ok(['footway','cycleway','steps'].includes(tipo)&&ancho>0&&puntos.length>1)
+  assert.ok(['footway','cycleway','steps','interior','interiorGradas'].includes(tipo)&&ancho>0&&puntos.length>1)
   for(const [x,z,k] of puntos)assert.ok([x,z,k].every(Number.isFinite)&&k>=0&&k<=1)
   for(const i of soportes)assert.ok(puntos[i]?.[2]>=.42,'Columna donde el piso está casi a ras: '+nombre) // en la punta también, si la punta queda en alto
   for(const dirección of [puntos,[...puntos].reverse()]){
