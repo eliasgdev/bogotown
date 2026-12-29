@@ -11,7 +11,7 @@ import {pathToFileURL} from 'node:url'
 
 const base=new URL('../dist/',import.meta.url)
 const tmp=await mkdtemp(join(tmpdir(),'vendedores-'))
-const X=3000
+const {abs}=Math,X=3000,solidos=globalThis.__solidos=new Set()
 const stubs={
  'package.json':'{"type":"module"}',
  'render.js':`import * as T from './three.module.min.js'
@@ -22,7 +22,9 @@ export const fijarHora=h=>{horaLocal=h}`,
  'espacio.js':`const X=${X}
 export const calleCercana=(x,z)=>[Math.abs(x-X)-5,'Avenida Prueba',0]
 export const bloqueo=(x,z,r)=>globalThis.__descargando?2:Math.abs(x-X)+r>14?1:0
-export const carrilParalelo=()=>false`,
+export const carrilParalelo=()=>false
+export const sueltos={fuera:false}
+export const solidoSuelto=(...a)=>{globalThis.__solidos.add(a);return ()=>globalThis.__solidos.delete(a)}`,
  'personajes.js':'export const sueloDePie=()=>.315,reposo=()=>()=>{}',
  'modelosPersonas.js':'export const modeloPersona=()=>new Promise(()=>{})',
  'cars.js':'export const traffic=[],cars=[]',
@@ -30,7 +32,7 @@ export const carrilParalelo=()=>false`,
 }
 try{
  await Promise.all([
-  ...['pisosCerro','genteAltura','usmeNorteGente','usaquenGente','bacataGente','guaymaralGente','usmeSurGente','usmeSurCalleDatos','bosaOccidenteGente','bosaOccidenteComercioDatos','bosaOrienteGente','tunjuelitoGente','tunjuelitoOccidenteGente','kennedyGente','kennedyParquesDatos','kennedyOccidenteGente','kennedyOccidenteDatos','kennedyOccidenteCalles','portalNorteGente','norteGente','portal80Gente','portal80Plano','calle80Gente','subaGente','subaOrienteGente','sanCristobalCalles','simonBolivarGente','santafeGente','cedritosGente','campinGente','campinComercioDatos','colinaGente','puenteArandaGente','puenteArandaSitiosGente','puenteArandaComercioDatos','fontibonGente','fontibonCallesDatos','bolivarCalles','monumentoSilencioGente','monumentoSilencioDatos','kennedyOrienteGente','kennedyOrienteCalles','rafaelUribeGente','rafaelUribeCalles','martiresGente','martiresComercioDatos','narinoGente','narinoSitiosGente','narinoComercioDatos','engativaComercioDatos','engativaGente','bosaGente','vendedores','genteZonas','telefono','plazasVirrey','plazasMercadoDatos','corabastosGente','centrosRevisadosGente','BufferGeometryUtils','sanVictorinoGente','calle19Gente','calle34Gente','norteOrientalGente','iglesiasPueblosDatos','justiciaDatos','sanAndresitosAnden','centrosRestantesGente','three.module.min','three.core.min'].map(n=>copyFile(new URL(n+'.js',base),join(tmp,n+'.js'))),
+  ...['puestosCalle','pisosCerro','genteAltura','usmeNorteGente','usaquenGente','bacataGente','guaymaralGente','usmeSurGente','usmeSurCalleDatos','bosaOccidenteGente','bosaOccidenteComercioDatos','bosaOrienteGente','tunjuelitoGente','tunjuelitoOccidenteGente','kennedyGente','kennedyParquesDatos','kennedyOccidenteGente','kennedyOccidenteDatos','kennedyOccidenteCalles','portalNorteGente','norteGente','portal80Gente','portal80Plano','calle80Gente','subaGente','subaOrienteGente','sanCristobalCalles','simonBolivarGente','santafeGente','cedritosGente','campinGente','campinComercioDatos','colinaGente','puenteArandaGente','puenteArandaSitiosGente','puenteArandaComercioDatos','fontibonGente','fontibonCallesDatos','bolivarCalles','monumentoSilencioGente','monumentoSilencioDatos','kennedyOrienteGente','kennedyOrienteCalles','rafaelUribeGente','rafaelUribeCalles','martiresGente','martiresComercioDatos','narinoGente','narinoSitiosGente','narinoComercioDatos','engativaComercioDatos','engativaGente','bosaGente','vendedores','genteZonas','telefono','plazasVirrey','plazasMercadoDatos','corabastosGente','centrosRevisadosGente','BufferGeometryUtils','sanVictorinoGente','calle19Gente','calle34Gente','norteOrientalGente','iglesiasPueblosDatos','justiciaDatos','sanAndresitosAnden','centrosRestantesGente','three.module.min','three.core.min'].map(n=>copyFile(new URL(n+'.js',base),join(tmp,n+'.js'))),
   ...Object.entries(stubs).map(([n,s])=>writeFile(join(tmp,n),s))
  ])
  const cargar=n=>import(pathToFileURL(join(tmp,n+'.js')))
@@ -76,6 +78,9 @@ try{
  const paradero=e.puestos.find(q=>q.cat==='paradero')
  assert.ok(paradero,'el paradero de la avenida tiene vendedor: '+JSON.stringify(e.puestos))
  const desdeSardinel=paradero.x-(X+5)
+ // El mueble choca, a lo largo del andén, y al irse no deja nada invisible.
+ assert.equal(solidos.size,e.puestos.length)
+ assert.ok([...solidos].some(([x,z,ancho,fondo,giro])=>abs(x-paradero.x)<.1&&abs(z-paradero.z)<.1&&ancho===1.5&&fondo<1&&abs(Math.sin(giro))>.99))
  assert.ok(desdeSardinel>=3.25&&desdeSardinel<=3.86,'detrás de la franja peatonal: '+desdeSardinel)
  assert.ok(Math.abs(paradero.z)>=5.5,'fuera del paradero')
  assert.ok(Math.hypot(paradero.x-X,paradero.z-14)>=9.5,'lejos de la cebra')
@@ -92,6 +97,8 @@ try{
  // Lejos, se retiran todos los puestos.
  p.x=X+5000;correr(a,1)
  assert.equal(a.estado().puestos.length,0)
+ p.x=X+5000;correr(b,1)
+ assert.equal(solidos.size,0)
  // Las floristerías del Virrey se atienden sólo cerca del jugador.
  assert.equal(a.estado().floristas.length,0)
  p.x=80;p.z=511;correr(a,.2)

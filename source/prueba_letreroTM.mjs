@@ -17,7 +17,7 @@ const F=flotaTM({add(){}},(n,visto)=>{mallas++;const m={grupo:obj(),visto,animar
 // 1. Lo que se lee desde el andén, con las puertas abiertas, en los portales donde la vuelta no tiene parada propia
 // y en el de Usme, donde sale de otra plataforma.
 const resumen={}
-for(const [id,salen] of [[7000,['4 Héroes','B12 Portal Norte','K53 Portal Eldorado','S45 C.C. Santafé - Terreros']],
+for(const [id,salen] of [[7000,['4 Héroes','B12 Portal Norte','K53 Portal Eldorado','S45 San Mateo']],
  [4000,['6 Calle 72','H20 Portal Usme']],[5000,['5 Avenida Jiménez','A60 Calle 72','B28 Portal Norte','J23 Las Aguas']],[8000,['3 Corferias']],
  [9000,['B72 Toberín','M83 Museo Nacional','C17 Portal Suba','D20 Portal 80','B75 Portal Norte']]]){
  const salida=F.red.find(r=>`${r.ruta} ${r.destino}`===salen.at(-1)),ultima=(salida.paradas[0].id===id?salida:salida.anterior).paradas.at(salida.paradas[0].id===id?0:-1)

@@ -6,7 +6,7 @@
 // Los puestos y la mercancía en la mano van en un solo BatchedMesh; el
 // vendedor es una persona realista con la capa de reposo de personajes.js.
 import {T,scene,mobile,horaLocal} from './render.js'
-import {calleCercana,bloqueo,carrilParalelo} from './espacio.js'
+import {calleCercana,bloqueo,carrilParalelo,solidoSuelto,sueltos} from './espacio.js'
 import {sueloDePie,reposo} from './personajes.js'
 import {modeloPersona} from './modelosPersonas.js'
 import {traffic} from './cars.js'
@@ -22,6 +22,7 @@ import {genteNorteOriental,genteServicios} from './norteOrientalGente.js'
 import {vendedoresPueblos} from './iglesiasPueblosDatos.js'
 import {genteJusticia,puestosJusticia} from './justiciaDatos.js'
 import {genteAndresitos} from './sanAndresitosAnden.js'
+import {puestosCalle} from './puestosCalle.js'
 import {genteCentros,puestosCentros} from './centrosRestantesGente.js'
 import {pieEnCapa} from './pisosCerro.js'
 import {alturaGente} from './genteAltura.js'
@@ -32,7 +33,8 @@ const {sin,cos,atan2,hypot,abs,min,max,floor,round,PI}=Math
 const TOPE=mobile?6:12,ATIENDEN=mobile?3:5,CLIENTES=1,SEMAFOROS=mobile?1:2
 // Gente a la vez en una plaza de mercado.
 const GENTE=mobile?5:14
-const ALCANCE=mobile?80:110,RADIO_PERSONA=mobile?38:60
+export const ALCANCE=mobile?80:110
+const RADIO_PERSONA=mobile?38:60
 const hash=(x,z,k=0)=>{
  let h=Math.imul(round(x*10)^0x9e3779b1,0x85ebca6b)^Math.imul(round(z*10)+k*7919,0xc2b2ae35)
  h^=h>>>15;h=Math.imul(h,0x27d4eb2f);return (h^h>>>13)>>>0
@@ -404,6 +406,8 @@ const MEZCLA={
  paradero:[{tinto:7,chaza:3},{chaza:5,frutas:3,tinto:2},{tinto:4,chaza:4,parrilla:2}],
  oficina:[{tinto:8,frutas:2},{frutas:6,chaza:2,tinto:2},{tinto:4,frutas:3,chaza:3}],
  parque:[{obleas:4,tinto:3,helados:3},{helados:4,globos:3,obleas:3},{parrilla:5,globos:3,obleas:2}],
+ estacion:[{tinto:7,parrilla:2,chaza:2},{chaza:4,frutas:4,tinto:3},{parrilla:5,tinto:4,chaza:3}],
+ universidad:[{tinto:6,parrilla:2,chaza:3},{frutas:4,chaza:4,tinto:3},{parrilla:4,tinto:4,chaza:3}],
  comercial:[{tinto:4,chaza:3,frutas:3},{frutas:5,chaza:5},{chaza:4,frutas:3,parrilla:3}]
 }
 const franja=()=>{const h=horaLocal<0?12:horaLocal;return h<10.5?0:h<14.5?1:2}
@@ -416,7 +420,8 @@ function elegir(l,f){
  for(const k in pesos)if((r-=pesos[k])<0){const v=TIPOS[k];return v[l.semilla%v.length]}
 }
 // Prioridad cuando dos lugares quedan a menos de SEPARACION metros.
-const PESO={parque:4,comercial:3,paradero:3,oficina:2,local:1}
+const CLASES=['estacion','universidad','comercial']
+const PESO={parque:4,comercial:3,estacion:3,universidad:3,paradero:3,oficina:2,local:1}
 const SEPARACION=24
 
 // Lugares fijos donde el juego no tiene nodos: bordes del Parque de la 93,
@@ -447,7 +452,9 @@ const FIJOS=[
  // Calle 34, en la Séptima, la Trece y la Caracas.
  ...puestos34,
  // Centros comerciales revisados.
- ...puestosRevisados
+ ...puestosRevisados,
+ // Estaciones de TransMilenio, universidades y avenidas de comercio.
+ ...puestosCalle.map(([x,z,k,cm])=>({x,z,piso:cm*.01,cat:CLASES[k],desplazar:[0,1.5,-1.5]}))
 ]
 
 // ---------------------------------------------------------------------------
@@ -466,7 +473,7 @@ function viaCercana(vias,x,z){
  }
  return [mejor,via]
 }
-function derivar(d){
+export function derivar(d){
  let s=derivados.get(d)
  if(s)return s
  const [vias,predios,,,bordes,nodos=[],,pasos=[],franjas=[]]=d
@@ -513,8 +520,14 @@ function enFranja(rect,x,z){
  }
  return false
 }
+export const enJardin=(datos,x,z)=>datos.some(d=>enFranja(derivar(d).rect,x,z))
+// Algún puesto podría quedar a menos de r metros: basta con el sitio posible, sin esperar a que se acomode.
+export function cercaDePuesto(datos,x,z,r){
+ const toca=l=>hypot(l.x-x,l.z-z)<r
+ return FIJOS.some(toca)||datos.some(d=>derivar(d).lugares.some(toca))
+}
 // Puertas y garajes de los predios: el vano y su prolongación hasta el sardinel.
-function frenteAcceso(x,z){
+export function frenteAcceso(x,z){
  for(const g of scene.children){
   const lista=g.userData.accesos
   if(!lista)continue
@@ -537,7 +550,7 @@ function normal(x,z){
 // puesto queda a 3,3-3,75 m del sardinel, detrás de la franja por la que
 // caminan los peatones (hasta 2,6 m), y nunca frente a una puerta, una
 // rampa, una cebra, un paradero o una ciclorruta. null: aún no cargó.
-function ubicar(l,datos){
+export function ubicar(l,datos){
  if(l.fija!=null){const nx=sin(l.fija),nz=cos(l.fija);return bloqueo(l.x,l.z,.5,null,false)===2?null:{x:l.x,z:l.z,nx,nz,ux:nz,uz:-nx,y:sueloDePie(altura,l.x,l.z)}}
  const [d]=calleCercana(l.x,l.z)
  if(!Number.isFinite(d)||d>30)return false
@@ -571,7 +584,7 @@ function ubicar(l,datos){
    for(const [t,a,c] of q.fijos)if(hypot(x-a,z-c)<(t===2?5.5:3.5))libre=false
   }
   if(!libre)continue
-  return {x,z,nx,nz,ux,uz,y:sueloDePie(altura,x,z)}
+  return {x,z,nx,nz,ux,uz,y:l.piso===undefined?sueloDePie(altura,x,z):altura(x,z)+l.piso}
  }
  return false
 }
@@ -808,7 +821,7 @@ export function vendedores({altura:a}){
   const a=activos.get(l.clave)
   if(!a)return
   lote.deleteInstance(a.id)
-  soltar(a.vendedor);soltar(a.cliente)
+  soltar(a.vendedor);soltar(a.cliente);a.solido?.()
   activos.delete(l.clave)
  }
  function actualizar(dt,p,entorno,now){
@@ -836,7 +849,9 @@ export function vendedores({altura:a}){
   const inicio=performance.now()
   for(let n=0;n<3&&pendientes.length&&performance.now()-inicio<1.5;n++){
    const l=pendientes.shift()
+   sueltos.fuera=true
    const r=ubicar(l,datos)
+   sueltos.fuera=false
    if(r===null){reintentar=true;if(!pendientes.length)seleccionar(p);continue}
    l.estado=r?'si':'no';l.pos=r||null
    if(!pendientes.length)seleccionar(p)
@@ -849,14 +864,18 @@ export function vendedores({altura:a}){
   for(const a of cerca){
    const x=a.l.pos.x-p.x,z=a.l.pos.z-p.z
    a.d=hypot(x,z)
+   // El mueble choca. Si el jugador llegó de viaje al mismo sitio, espera a que se quite.
+   if(!a.solido&&a.d>1.9){const q=a.l.pos;a.solido=solidoSuelto(q.x,q.z,1.5,.85,q.ux===undefined?0:atan2(q.uz,q.ux))}
    a.extra=x*ux+z*uz>a.d*.45?extra:0
    a.alcance=max(RADIO_PERSONA+a.extra,a.vendedor?.alcance||0)
    a.orden=a.d-(a.vendedor?7:0)
   }
   cerca.sort((a,b)=>a.orden-b.orden)
-  let atienden=0,clientes=0
+  let atienden=0,clientes=0,enCalle=0
   for(const a of cerca){
-   const quiere=a.d<a.alcance&&atienden<ATIENDEN
+   // De los puestos de la calle atiende sólo el más cercano, sin cliente y en el cupo de un caminante (vida.js).
+   const calle=a.l.piso!==undefined,quiere=a.d<a.alcance&&atienden<ATIENDEN&&!(calle&&enCalle)
+   if(calle&&quiere)enCalle=1
    if(quiere){
     atienden++
     if(!a.vendedor){
@@ -869,7 +888,7 @@ export function vendedores({altura:a}){
    const flujo=a.l.cat!=='parque'||periodo===2
    // Un cliente conserva su puesto al frenar. Si el único cupo se
    // desocupa junto al jugador, esperar al siguiente puesto lejano.
-   if(quiere&&flujo&&(a.cliente||a.d<min(RADIO_PERSONA,46)+a.extra&&
+   if(quiere&&flujo&&!calle&&(a.cliente||a.d<min(RADIO_PERSONA,46)+a.extra&&
       (a.d>24+a.extra*.65||!dt))&&clientes<CLIENTES&&(a.l.semilla>>>3)%3!==0){
     clientes++
     if(!a.cliente){
@@ -883,6 +902,7 @@ export function vendedores({altura:a}){
    for(const q of [a.vendedor,a.cliente])if(q&&!q.cuerpo&&!cargando&&now>q.fallo)vestir(q)
    animar(a.vendedor,dt,t,p);animar(a.cliente,dt,t,p)
   }
+  p.atienden=enCalle
   floristerias(dt,p,t,now)
   plazas(dt,p,t,now)
   semaforos(dt,p,t)
@@ -897,7 +917,7 @@ export function vendedores({altura:a}){
    const id=lote.addInstance(ids[elegir(l,periodo)])
    const {x,y,z,nx,nz}=l.pos
    colocar(id,x,y,z,atan2(nx,nz))
-   activos.set(l.clave,{l,id,d:Infinity,vendedor:null,cliente:null})
+   activos.set(l.clave,{l,id,d:Infinity,vendedor:null,cliente:null,solido:null})
   }
  }
  // Quienes atienden y compran en las floristerías. Aparecen sólo cerca del jugador.

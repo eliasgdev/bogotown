@@ -210,10 +210,10 @@ function claveCodigo(m,nombre){
 // media. El color del vértice es el de la foto y no se debe oscurecer.
 const grano=media=>`diffuseColor.rgb=vColor*mix(1.,dot(texture2D(map,vMapUv).rgb,vec3(.2126,.7152,.0722))/${media},.6);`
 const granoFoto={ladrilloFoto:grano('.059'),concretoFoto:grano('.17')}
-// Muros bañados de luz de noche, con la fuerza en uv.x: cálida si es positiva (Monserrate) y azul si es negativa (Movistar Arena).
+// Muros bañados de luz de noche, con la fuerza en uv.x: cálida si es positiva (Monserrate) azul si es negativa y roja de -10 para abajo (la arena de El Campín).
 export function calDeNoche(){
  if(mats.calMonserrate)return
- const m=addMat('calMonserrate',null,{side:2},'outgoingLight+=timeOfDay*(vUv.x<0.?-vUv.x*vec3(.035,.13,1.):vColor*vUv.x*vec3(.24,.205,.15));')
+ const m=addMat('calMonserrate',null,{side:2},'outgoingLight+=timeOfDay*(vUv.x<-10.?-(vUv.x+10.)*vec3(.36,.002,.006):vUv.x<0.?-vUv.x*vec3(.0,.075,.44):vColor*vUv.x*vec3(.24,.205,.15));')
  m.defines={...m.defines,USE_UV:1}
 }
 export function addMat(key,map,props={},shader='',uniforms={}){
@@ -229,7 +229,7 @@ export function addMat(key,map,props={},shader='',uniforms={}){
  if(['grass','paving','old','pavers','paint','road'].includes(key))m.userData.radioSuelo=525
  const hoja=key==='oak'||key==='ash'||key==='follaje'||key==='briznas'
  const mate=hoja||['grass','paint','paving','old','pavers','cement','concretoFoto','solid','brick','ladrilloFoto','clay','ladrilloVirrey',
-  'trunk','urbano','travertino','adoquin93','adoquinUsaquen','losa93a','rojo93','mural15','perforado15','banca93'].includes(key)||key.startsWith('pielPopular')
+  'trunk','urbano','travertino','adoquin93','adoquinUsaquen','losa93a','rojo93','mural15','perforado15','banca93','calleViva'].includes(key)||key.startsWith('pielPopular')
  const indirecta=mats.iluminacion?.acepta(key)
  if(indirecta||shader||mate){
   const cristal=Object.values(uniforms).includes(mats.sonda)
@@ -400,6 +400,11 @@ export async function setup(){
  const {onBeforeCompile,customProgramCacheKey}=mats.solid
  mats.hilo=Object.assign(mats.solid.clone(),{onBeforeCompile,customProgramCacheKey,userData:{...mats.solid.userData,sinSombra:true,sinReflejo:true}})
  mats.raya=materialRaya(T,mats.solid)
+ // Huecos, bolsas y obras de la calle, con una sola lámina (calleViva.js). Una pasada: si no, three dibuja las dos caras aparte.
+ // La lámina llega después de entrar: hasta entonces la malla no se dibuja.
+ Object.assign(tex.calle_viva=new T.Texture(),{colorSpace:T.SRGBColorSpace})
+ addMat('calleViva','calle_viva',{transparent:true,alphaTest:.03,side:T.DoubleSide,forceSinglePass:true})
+ Object.assign(mats.calleViva.userData,{sinSombra:true,sinReflejo:true})
  addMat('steel',null,{side:T.DoubleSide,envMap:mats.env,combine:T.MixOperation,reflectivity:.28,specular:0x7f7f7f,shininess:58})
  // Postes y piezas delgadas: trazan a resolución completa (ver cars.js).
  reflejar(mats.steel,mats.sonda,false,'postes')
