@@ -1,5 +1,4 @@
 // Recintos anteriores a la renovación del estadio. Medidas en metros del mapa.
-import {minusculas,escribir} from './letraMinuscula.js'
 import {tools} from './parquesSalitre.js'
 const estadio={celda:'-3_17',predio:2217469445,x:-870.5,z:4335.7,angulo:-.417}
 const arena={celda:'-4_16',predio:2217100806,x:-1016.3,z:3998.7,angulo:-.417}
@@ -329,11 +328,13 @@ function* accesosEstadio(t,n){
  }
 }
 
-// La arena, antes Movistar Arena y desde noviembre de 2026 El Corazón de Bogotá - Arena, un nombre de paso: del letrero quitaron la
-// marca y quedó la palabra «arena». Es un tambor de siete hileras de cojines de ETFE, cincuenta por vuelta.
+// La arena, antes Movistar Arena y desde noviembre de 2026 El Corazón de Bogotá - Arena, un nombre de paso:
+// la fachada va sin letrero y la pantalla, con un corazón. Es un tambor de siete hileras de cojines de ETFE, cincuenta por vuelta.
 const COJINES=50,HILERAS=7,PISO1=3.3,HILADA=3.3
 const panza=[56.3,57,57.45,57.65,57.65,57.45,57,56.4]
-const redonda=minusculas(.14)
+// De noche el tambor es azul, con un bloque de cojines rojos a la izquierda de la pantalla vista desde la 30. Hileras de arriba abajo.
+const ROJOS=['11101111','11111111','11111111','01111110','01111111','00111110','00011100'],BORDE_ROJO=35
+const esRojo=(i,j)=>ROJOS[HILERAS-1-j]?.[BORDE_ROJO-i]==='1'
 function* edificioArena(t,n){
  const {cara,tubo,caja}=t,fino=n===2
  const sectores=[25,COJINES,COJINES][n],hileras=n?HILERAS:2,alto=HILADA*HILERAS/hileras,cima=PISO1+HILADA*HILERAS
@@ -367,7 +368,7 @@ function* edificioArena(t,n){
    const m=fino?.00022:0,g=fino?.055:0,y0=PISO1+j*alto+g,y1=PISO1+(j+1)*alto-g,tono=['#cfd2d2','#c9cdce','#d3d5d4'][(i*3+j*5)%3]
    const P=(s,v)=>{const y=(y0+y1)/2+v*(y1-y0)/2,q=u+s*((b-a)/2-m);return anillo(q,radio(y)+(s||v?0:.34),y)}
    const N=(s,v)=>{const q=(u+s*(b-a)/2)*vuelta,c=cos(q),z=sin(q),x=c-z*s*.42,w=z+c*s*.42,l=hypot(x,v*.62,w);return [x/l,v*.62/l,w/l]}
-   const L=v=>v<0?-.95:v?-.42:-.6
+   const rojo=n?esRojo(i,j):esRojo(i*2,j*3+2),L=v=>(v<0?-.95:v?-.42:-.6)-(rojo?10:0)
    const pieza=(s0,s1,v0,v1)=>t.lisa('calMonserrate',tono,[P(s0,v0),P(s0,v1),P(s1,v1),P(s1,v0)],[N(s0,v0),N(s0,v1),N(s1,v1),N(s1,v0)],[L(v0),0,L(v1),0,L(v1),0,L(v0),0])
    if(fino)for(const s of [-1,0])for(const v of [-1,0])pieza(s,s+1,v,v+1)
    else pieza(-1,1,-1,1)
@@ -383,28 +384,18 @@ function* edificioArena(t,n){
  for(let i=0;i<14;i++)poner('solid','#303841',qp,rp)([[-A+i*2*A/14,y0],[-A+(i+1)*2*A/14,y0],[-A+(i+1)*2*A/14,y1],[-A+i*2*A/14,y1]])
  yield
  if(n){
-  const s=rp+.06,B=9.1,luz=5,imagen=fino?6:3
-  for(let i=0;i<imagen;i++)lamina('calMonserrate',['#123a63','#1a4f80','#174472','#1f5b8e','#16406b','#113456'][i],qp,s,-B+i*2*B/imagen,-B+(i+1)*2*B/imagen,y0+.35,y1-.35,luz)
-  if(fino){
-   // Cartel propio: telón azul, cantante de espaldas a la luz, fecha en barras y el nombre del recinto.
-   const f=(c,p)=>{for(const q of p)poner('calMonserrate',c,qp,s+.05,luz)(q)}
-   f('#2f79b5',[[[-B,y1-1],[-5,y1-.35],[-3.6,y1-.35],[-B,y1-3]],[[-1,y0+.4],[1.4,y0+.4],[3.4,y1-.4],[2.2,y1-.4]],[[5.6,y0+.4],[7,y0+.4],[8.9,y1-2.4],[8.9,y1-.4]]])
-   f('#0c1420',[[[-4.9,y0+.4],[-1.8,y0+.4],[-2.4,y0+4.6],[-4.3,y0+4.6]],[[-4.3,y0+4.6],[-2.4,y0+4.6],[-2.8,y0+5.4],[-3.9,y0+5.4]],[[-4.1,y0+5.2],[-2.6,y0+5.2],[-2.7,y0+7],[-4,y0+7]],[[-2.6,y0+4.2],[-.3,y0+5.8],[-.6,y0+6.2],[-2.8,y0+4.9]]])
-   f('#e8edf0',[[[.6,y1-2.2],[8,y1-2.2],[8,y1-1.2],[.6,y1-1.2]],[[1.4,y1-4.2],[7.4,y1-4.2],[7.4,y1-3.6],[1.4,y1-3.6]]])
-   escribir(poner('calMonserrate','#f1f4f5',qp,s+.07,luz),redonda,'arena',4.7,y1-6.1,.95,.07,8)
-   yield
+  // Fondo claro y un corazón rojo, por franjas: los dos lóbulos arriba y la punta abajo.
+  const s=rp+.06,B=9.1,luz=5,M=fino?10:4,alto=8.2,pie=(y0+y1)/2-alto/2
+  lamina('calMonserrate','#dfe3e4',qp,s,-B,B,y0+.35,y1-.35,luz*.8,fino?6:3)
+  // Curva del corazón: ancho a la altura v (0 abajo, 1 arriba); arriba de la muesca se parte en dos.
+  const curva=Array.from({length:121},(_,k)=>{const g=k/120*PI;return [16*sin(g)**3,13*cos(g)-5*cos(2*g)-2*cos(3*g)-cos(4*g)]}),e=alto/29
+  const cortes=y=>{const l=[];for(let k=1;k<curva.length;k++){const [x,h]=curva[k-1],[X,H]=curva[k];if((h-y)*(H-y)<=0&&h!==H)l.push(x+(X-x)*(y-h)/(H-h))}return [max(0,...l),l.length>1?min(...l):0]}
+  const rojo=poner('calMonserrate','#c8142c',qp,s+.06,luz)
+  for(let k=0;k<M;k++){
+   const a=-17+29*k/M,b=-17+29*(k+1)/M,[A0,a0]=cortes(min(11.9,a+.01)),[B0,b0]=cortes(min(11.9,b-.01)),Y=v=>pie+(v+17)*e
+   for(const m of [-1,1]){const q=[[m*a0*e,Y(a)],[m*A0*e,Y(a)],[m*B0*e,Y(b)],[m*b0*e,Y(b)]].filter(([x,y],i,l)=>{const [X,H]=l[(i+1)%4];return hypot(X-x,H-y)>.02});if(q.length>2)rojo(q)}
   }
- }
- if(n){
-  // Letrero de lámina: canto oscuro detrás y cara clara encendida de noche, sobre el riel que lo une a la pantalla.
-  const qt=.5072,y=PISO1+3*HILADA-1,m='difusorVirrey'
-  lamina('solid','#5a6366',qt,58.05,-16.4,12.6,y+.86,y+1.08,0,fino?14:6)
-  const capas=fino?[['solid','#51798a',58.25,.1],[m,'#dfe6e8',58.5,0]]:[[m,'#dfe6e8',58.4,0]]
-  for(const [mat,color,r,d] of capas){
-   const p=poner(mat,color,qt,r)
-   escribir(p,redonda,'arena',7.25+d,y-d,2.5,.07,n===2?14:8)
-   yield
-  }
+  yield
  }
  // Lucernario largo sobre la cúpula.
  caja('steel','#d5d9d7',-2,28.9,0,40,1.5,11.4)
